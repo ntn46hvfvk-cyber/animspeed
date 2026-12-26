@@ -1,1 +1,25 @@
 
+name: build-ipa-1226
+on:
+  push:
+    branches: [terminus-build-1226]
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Clone upstream
+        run: git clone --depth 1 https://github.com/marksvia/17pro-Terminus src
+      - name: Build unsigned
+        working-directory: src
+        run: |
+          xcodebuild -project demo/Demo.xcodeproj -target Demo -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CONFIGURATION_BUILD_DIR="$PWD/out" build
+      - name: Package IPA
+        working-directory: src
+        run: |
+          APP=$(find out -maxdepth 1 -name '*.app' | head -1)
+          mkdir -p Payload && cp -r "$APP" Payload/
+          zip -r Terminus17Pro-1226.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Terminus17Pro-ipa
+          path: src/Terminus17Pro-1226.ipa
