@@ -5,7 +5,7 @@ on:
     branches: [terminus-build-1226]
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-25
     steps:
       - name: Clone upstream
         run: git clone --depth 1 https://github.com/marksvia/17pro-Terminus src
